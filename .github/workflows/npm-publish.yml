@@ -60,13 +60,15 @@ jobs:
           # Node 24 ships with npm 11.5.1+ which is required for OIDC Trusted
           # Publisher publishing to work correctly.
           #
-          # registry-url is needed: it creates an .npmrc with NODE_AUTH_TOKEN="".
-          # With npm 11.5.1+, an empty NODE_AUTH_TOKEN causes npm to fall back
-          # to the OIDC exchange automatically (using ACTIONS_ID_TOKEN_REQUEST_URL).
+          # registry-url is needed: it creates an .npmrc that reads
+          # ${NODE_AUTH_TOKEN}, and setup-node sets that variable to the
+          # placeholder XXXXX-XXXXX-XXXXX-XXXXX when the job leaves it unset.
+          # With npm 11.5.1+, npm does the OIDC exchange automatically (using
+          # ACTIONS_ID_TOKEN_REQUEST_URL) and publishes with that token instead.
           # This is the correct behavior for Trusted Publisher publishing.
           #
-          # With npm <11 (Node 20/22): empty NODE_AUTH_TOKEN causes E404 (npm
-          # tries to auth with an empty bearer token). Without registry-url at
+          # With npm <11 (Node 20/22): the placeholder causes E404 (npm tries
+          # to auth with it as the bearer token). Without registry-url at
           # all: ENEEDAUTH (npm v10 doesn't auto-detect OIDC). Node 24 +
           # registry-url is the correct combo.
 
